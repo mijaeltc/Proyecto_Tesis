@@ -36,6 +36,9 @@ namespace IA
         [Header("Opciones de UX")]
         [SerializeField] private bool limpiarInputAlEnviar = false;
 
+        [Header("Telemetría AR")]
+        [SerializeField] private ContextoEscenaAR contextoAR;
+
         private void Start() {
             if(botonEnviar != null)
             {
@@ -87,7 +90,7 @@ namespace IA
 
         public void OnEnviarConsultaClicked()
         {
-            if(clienteIA == null)
+            if (clienteIA == null)
             {
                 Debug.LogError("[TestIAUI] No se ha asignado la referencia de AsistenteIAClient.");
                 return;
@@ -105,23 +108,37 @@ namespace IA
                 {
                     textRespuesta.text = "<color=red>Por favor, ingresa una pregunta antes de enviar.</color>";
                 }
+                return;
             }
 
-            if(textRespuesta != null)
+            if (textRespuesta != null)
             {
                 textRespuesta.text = "<color=yellow>Consultando al tutor virtual...</color>";
             }
 
-            if(botonEnviar != null)
+            if (botonEnviar != null)
             {
                 botonEnviar.interactable = false;
             }
+
+            // Capturar telemetría real de los nodos 3D activos en la cámara AR
+            string telemetriaAR = contextoAR != null
+                ? contextoAR.GenerarReporteEstadoAR()
+                : "ESTRUCTURA ACTIVA EN CÁMARA AR: Referencia contextoAR no conectada en Inspector.";
+
+            string consultaConContexto =
+                $"[ESTADO ACTUAL EN PANTALLA AR]\n" +
+                $"{telemetriaAR}\n\n" +
+                $"PREGUNTA DEL ESTUDIANTE: {pregunta}\n\n" +
+                $"DIRECTIVA OBLIGATORIA: Si el estudiante pregunta qué se añadió o eliminó, DEBES empezar tu respuesta copiando literalmente CADA operación de 'HISTORIAL DE OPERACIONES' (incluyendo los valores que entraron y luego salieron, aunque ya no estén en pantalla). No omitas ningún paso.";
+
+            Debug.Log("[TELEMETRIA AR ENVIADA]\n" + consultaConContexto);
 
             // Iniciar cronómetro de alta precisión
             System.Diagnostics.Stopwatch cronometro = System.Diagnostics.Stopwatch.StartNew();
 
             clienteIA.Consultar(
-                pregunta,
+                consultaConContexto,
                 estructura,
                 onRespuesta: (respuesta) =>
                 {

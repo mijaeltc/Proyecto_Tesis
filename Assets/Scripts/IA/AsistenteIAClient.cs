@@ -90,11 +90,11 @@ namespace IA
                 return; 
             }
 
-            // 3. Limitar la longitud máxima (200 caracteres para ahorrar tokens) 
+            // 3. Limitar la longitud máxima (2000 caracteres para ahorrar tokens) 
             string preguntaProcesada = pregunta.Trim(); 
-            if (preguntaProcesada.Length > 200) 
+            if (preguntaProcesada.Length > 2000) 
             { 
-                preguntaProcesada = preguntaProcesada.Substring(0, 200); 
+                preguntaProcesada = preguntaProcesada.Substring(0, 2000); 
             }
 
             // 4. Priorizar la estructura detectada por Vuforia si no se especifica una nueva
@@ -125,7 +125,7 @@ namespace IA
             }
 
             // A. Combinar el System Prompt con la estructura activa del marcador 3D 
-            string systemPromptCompleto = $"{systemPromptBase}\\n\\nESTRUCTURA_ACTIVA: {estructuraActiva.ToUpper()}"; 
+            string systemPromptCompleto = $"{systemPromptBase}\n\nESTRUCTURA_ACTIVA: {estructuraActiva.ToUpper()}"; 
             var systemInstructionObj = new SystemInstruction 
             { 
                 parts = new Part[] { new Part { text = systemPromptCompleto } } 

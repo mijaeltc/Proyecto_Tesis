@@ -51,6 +51,9 @@ public class PilaController : MonoBehaviour, IDemoEstructura
     [Tooltip("Pausa entre un valor de la demostración y el siguiente (segundos)")]
     public float pausaDemo = 0.8f;
 
+    [Header("Telemetría IA (opcional)")]
+    public IA.ContextoEscenaAR contextoIA;
+
     private List<GameObject> pila = new List<GameObject>();
     private bool animando = false;
     private float animFin = 0f;      // seguro: si una animación se queda trabada, se libera sola
@@ -111,6 +114,19 @@ public class PilaController : MonoBehaviour, IDemoEstructura
 
     /// <summary>true si la pila no tiene elementos (IDemoEstructura).</summary>
     public bool EstaVacia => pila.Count == 0;
+    
+    /// <summary>Lista de valores actuales en la pila (de base a tope).</summary>
+    public List<string> Valores()
+    {
+        List<string> lista = new List<string>();
+        foreach (var elemento in pila)
+        {
+            if (elemento == null) continue;
+            TextMeshPro txt = elemento.GetComponentInChildren<TextMeshPro>();
+            if (txt != null) lista.Add(txt.text.Trim());
+        }
+        return lista;
+    }
 
     /// <summary>Apila automáticamente los valores de demostración (IDemoEstructura).</summary>
     public void IniciarDemo()
@@ -137,6 +153,8 @@ public class PilaController : MonoBehaviour, IDemoEstructura
             Push(valor);
             yield return new WaitForSeconds(pausaDemo);
         }
+        if (contextoIA != null)
+            contextoIA.LimpiarHistorial(IA.ContextoEscenaAR.TipoEstructura.Pila);
         demoRutina = null;
     }
 
@@ -158,6 +176,9 @@ public class PilaController : MonoBehaviour, IDemoEstructura
             Debug.Log("PilaController: la pila alcanzó el límite de elementos configurado.");
             return;
         }
+        if (contextoIA != null)
+            contextoIA.RegistrarAccion(IA.ContextoEscenaAR.TipoEstructura.Pila, $"Se añadió {valor} (Push)");
+
         StartCoroutine(PushCoroutine(valor));
     }
 
@@ -174,6 +195,11 @@ public class PilaController : MonoBehaviour, IDemoEstructura
             Debug.Log("PilaController: la pila está vacía, no se puede hacer pop.");
             return;
         }
+        TextMeshPro txt = pila[pila.Count - 1].GetComponentInChildren<TextMeshPro>();
+        string valorEliminado = txt != null ? txt.text.Trim() : "?";
+        if (contextoIA != null)
+            contextoIA.RegistrarAccion(IA.ContextoEscenaAR.TipoEstructura.Pila, $"Se eliminó {valorEliminado} (Pop)");
+
         StartCoroutine(PopCoroutine());
     }
 

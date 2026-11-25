@@ -61,6 +61,9 @@ public class ColaController : MonoBehaviour, IDemoEstructura
     [Tooltip("Pausa entre un valor de la demostración y el siguiente (segundos)")]
     public float pausaDemo = 0.8f;
 
+    [Header("Telemetría IA (opcional)")]
+    public IA.ContextoEscenaAR contextoIA;
+
     private readonly List<GameObject> cola = new List<GameObject>();
     private bool animando = false;
     private float animFin = 0f;      // seguro: si una animación se queda trabada, se libera sola
@@ -123,6 +126,19 @@ public class ColaController : MonoBehaviour, IDemoEstructura
     /// <summary>true si la cola no tiene elementos (IDemoEstructura).</summary>
     public bool EstaVacia => cola.Count == 0;
 
+    /// <summary>Lista de valores actuales en la cola (de frente a final).</summary>
+    public List<string> Valores()
+    {
+        List<string> lista = new List<string>();
+        foreach (var elemento in cola)
+        {
+            if (elemento == null) continue;
+            TextMeshPro txt = elemento.GetComponentInChildren<TextMeshPro>();
+            if (txt != null) lista.Add(txt.text.Trim());
+        }
+        return lista;
+    }
+
     private void Start()
     {
         ActualizarEtiquetas();
@@ -141,6 +157,9 @@ public class ColaController : MonoBehaviour, IDemoEstructura
             Debug.Log("ColaController: la cola alcanzó el límite de elementos configurado.");
             return;
         }
+        if (contextoIA != null)
+            contextoIA.RegistrarAccion(IA.ContextoEscenaAR.TipoEstructura.Cola, $"Se añadió {valor} (Enqueue)");
+
         StartCoroutine(EnqueueCoroutine(valor));
     }
 
@@ -157,6 +176,11 @@ public class ColaController : MonoBehaviour, IDemoEstructura
             Debug.Log("ColaController: la cola está vacía, no se puede hacer dequeue.");
             return;
         }
+        TextMeshPro txt = cola[0].GetComponentInChildren<TextMeshPro>();
+        string valorEliminado = txt != null ? txt.text.Trim() : "?";
+        if (contextoIA != null)
+            contextoIA.RegistrarAccion(IA.ContextoEscenaAR.TipoEstructura.Cola, $"Se eliminó {valorEliminado} (Dequeue)");
+
         StartCoroutine(DequeueCoroutine());
     }
 
@@ -198,6 +222,8 @@ public class ColaController : MonoBehaviour, IDemoEstructura
             Enqueue(valor);
             yield return new WaitForSeconds(pausaDemo);
         }
+        if (contextoIA != null)
+            contextoIA.LimpiarHistorial(IA.ContextoEscenaAR.TipoEstructura.Cola);
         demoRutina = null;
     }
 

@@ -85,6 +85,9 @@ public class ArbolController : MonoBehaviour, IDemoEstructura
     [Tooltip("Pausa entre un valor de la demostración y el siguiente (segundos)")]
     public float pausaDemo = 0.8f;
 
+    [Header("Telemetría IA (opcional)")]
+    public IA.ContextoEscenaAR contextoIA;
+
     private class Nodo
     {
         public int valor;
@@ -222,6 +225,8 @@ public class ArbolController : MonoBehaviour, IDemoEstructura
             raiz = nuevo;
         }
         CancelarRecorrido();
+        if (contextoIA != null)
+            contextoIA.RegistrarAccion(IA.ContextoEscenaAR.TipoEstructura.Arbol, $"Se insertó {valor}");
         StartCoroutine(InsertarCoroutine(nuevo));
     }
 
@@ -329,6 +334,8 @@ public class ArbolController : MonoBehaviour, IDemoEstructura
             return;
         }
         CancelarRecorrido();
+        if (contextoIA != null)
+            contextoIA.RegistrarAccion(IA.ContextoEscenaAR.TipoEstructura.Arbol, $"Se eliminó {valor}");
         StartCoroutine(EliminarCoroutine(objetivo));
     }
 
@@ -528,6 +535,8 @@ public class ArbolController : MonoBehaviour, IDemoEstructura
             Insertar(valor);
             yield return new WaitForSeconds(pausaDemo);
         }
+        if (contextoIA != null)
+            contextoIA.LimpiarHistorial(IA.ContextoEscenaAR.TipoEstructura.Arbol);
         demoRutina = null;
     }
 
