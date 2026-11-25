@@ -59,6 +59,9 @@ public class BotonesEstructura : MonoBehaviour
     public int valorMinimo = 1;
     public int valorMaximo = 99;
 
+    [Header("Telemetría para IA (opcional)")]
+    public IA.ContextoEscenaAR contextoIA;
+
     private readonly string[] nombresRecorrido = { "Inorden", "Preorden", "Postorden" };
     private int siguienteRecorrido = 0;
 
@@ -85,6 +88,8 @@ public class BotonesEstructura : MonoBehaviour
                 case 2: arbol.RecorridoPreorden(); break;
                 default: arbol.RecorridoPostorden(); break;
             }
+            if (contextoIA != null)
+                contextoIA.RegistrarAccion(IA.ContextoEscenaAR.TipoEstructura.Arbol, $"Recorrido {nombresRecorrido[opcion - 1]}");
         }
         dropdownRecorrido.SetValueWithoutNotify(0);
         dropdownRecorrido.RefreshShownValue();
@@ -153,11 +158,12 @@ public class BotonesEstructura : MonoBehaviour
     /// <summary>Botón principal: push / enqueue / insertar según el marcador visible.</summary>
     public void Agregar()
     {
+        string valorUsado = ValorEscrito() ?? (EstructuraActiva() == Activa.Arbol ? ValorAzarNuevoParaArbol() : ValorAzar());
         switch (EstructuraActiva())
         {
-            case Activa.Pila: pila.Push(ValorEscrito() ?? ValorAzar()); break;
-            case Activa.Cola: cola.Enqueue(ValorEscrito() ?? ValorAzar()); break;
-            case Activa.Arbol: arbol.Insertar(ValorEscrito() ?? ValorAzarNuevoParaArbol()); break;
+            case Activa.Pila:  pila.Push(valorUsado); break;
+            case Activa.Cola:  cola.Enqueue(valorUsado); break;
+            case Activa.Arbol: arbol.Insertar(valorUsado); break;
             default:
                 Debug.Log("BotonesEstructura: apunta la cámara a un marcador antes de usar los botones.");
                 return;
@@ -170,8 +176,8 @@ public class BotonesEstructura : MonoBehaviour
     {
         switch (EstructuraActiva())
         {
-            case Activa.Pila: pila.Pop(); break;
-            case Activa.Cola: cola.Dequeue(); break;
+            case Activa.Pila:  pila.Pop(); break;
+            case Activa.Cola:  cola.Dequeue(); break;
             case Activa.Arbol:
                 string v = ValorEscrito();
                 if (v != null) arbol.Eliminar(v); else arbol.EliminarAleatorio();
@@ -191,6 +197,14 @@ public class BotonesEstructura : MonoBehaviour
         {
             Debug.Log("BotonesEstructura: apunta la cámara a un marcador antes de borrar todo.");
             return;
+        }
+        if (contextoIA != null)
+        {
+            var tipo = a == Activa.Pila ? IA.ContextoEscenaAR.TipoEstructura.Pila
+                     : a == Activa.Cola ? IA.ContextoEscenaAR.TipoEstructura.Cola
+                     : IA.ContextoEscenaAR.TipoEstructura.Arbol;
+            contextoIA.LimpiarHistorial(tipo);
+            contextoIA.RegistrarAccion(tipo, "Se borró toda la estructura");
         }
         StartCoroutine(LimpiarCuandoLibre(a));
         LimpiarCampo();
@@ -224,6 +238,8 @@ public class BotonesEstructura : MonoBehaviour
             case 1: arbol.RecorridoPreorden(); break;
             default: arbol.RecorridoPostorden(); break;
         }
+        if (contextoIA != null)
+            contextoIA.RegistrarAccion(IA.ContextoEscenaAR.TipoEstructura.Arbol, $"Recorrido {nombresRecorrido[siguienteRecorrido]}");
         siguienteRecorrido = (siguienteRecorrido + 1) % nombresRecorrido.Length;
     }
 }

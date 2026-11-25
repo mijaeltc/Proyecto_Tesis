@@ -1209,6 +1209,7 @@ MonoBehaviour:
   - 20
   - 30
   pausaDemo: 0.8
+  contextoIA: {fileID: 509052917}
 --- !u!1 &252543452
 GameObject:
   m_ObjectHideFlags: 0
@@ -1731,6 +1732,7 @@ MonoBehaviour:
   - 20
   - 40
   pausaDemo: 0.8
+  contextoIA: {fileID: 509052917}
 --- !u!1 &337152499
 GameObject:
   m_ObjectHideFlags: 0
@@ -1787,6 +1789,7 @@ MonoBehaviour:
   - 20
   - 30
   pausaDemo: 0.8
+  contextoIA: {fileID: 509052917}
 --- !u!1 &373621303
 GameObject:
   m_ObjectHideFlags: 0
@@ -2387,6 +2390,7 @@ GameObject:
   m_Component:
   - component: {fileID: 509052916}
   - component: {fileID: 509052915}
+  - component: {fileID: 509052917}
   m_Layer: 0
   m_Name: '[IA_Manager]'
   m_TagString: Untagged
@@ -2423,6 +2427,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &509052917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509052914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d8bf61a7530f5a4a9f10f5ff37a2c13, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IA.ContextoEscenaAR
+  pila: {fileID: 337152501}
+  cola: {fileID: 248030361}
+  arbol: {fileID: 322635878}
+  marcadorPila: {fileID: 1017149021}
+  marcadorCola: {fileID: 705191762}
+  marcadorArbol: {fileID: 252543455}
+  maxOperacionesPorEstructura: 20
 --- !u!1 &534465779
 GameObject:
   m_ObjectHideFlags: 0
@@ -3438,6 +3461,7 @@ MonoBehaviour:
   campoValor: {fileID: 900358907}
   valorMinimo: 1
   valorMaximo: 99
+  contextoIA: {fileID: 509052917}
 --- !u!4 &780345991
 Transform:
   m_ObjectHideFlags: 0
@@ -4285,6 +4309,7 @@ MonoBehaviour:
   botonEnviar: {fileID: 1814550152}
   textRespuesta: {fileID: 1603268133}
   limpiarInputAlEnviar: 0
+  contextoAR: {fileID: 509052917}
 --- !u!1 &1125137355
 GameObject:
   m_ObjectHideFlags: 0
